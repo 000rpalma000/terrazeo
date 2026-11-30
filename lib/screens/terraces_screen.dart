@@ -153,7 +153,8 @@ class _TerracesScreenState extends State<TerracesScreen> {
       setState(() {
         _capaLocales = sp.getBool(_kCapaLocales) ?? true;
         _soloConfirmadas = sp.getBool(_kSoloConfirmadas) ?? false;
-        _soloRecomanats = sp.getBool(_kSoloRecomanats) ?? false;
+        _soloRecomanats = LocalesConfig.recomanatsActivos &&
+            (sp.getBool(_kSoloRecomanats) ?? false);
       });
     }
     // La introducción sale en cada apertura.
@@ -189,11 +190,13 @@ class _TerracesScreenState extends State<TerracesScreen> {
   }
 
   Recomanat? _rec(Bar? b) {
+    if (!LocalesConfig.recomanatsActivos) return null;
     final r = b == null ? null : _recomanats[b.osmId];
     return r != null && r.activoEn(DateTime.now()) ? r : null;
   }
 
   Future<void> _cargarRecomanats() async {
+    if (!LocalesConfig.recomanatsActivos) return; // ni se pide recomanats.json
     final r = await _recomanatsSrv.cargar();
     if (!mounted) return;
     _recomanats = r;
@@ -249,6 +252,7 @@ class _TerracesScreenState extends State<TerracesScreen> {
 
   /// Si en el sitio del local se vende "Aparecer como recomendado".
   bool _seVendeEn(LatLng p) =>
+      LocalesConfig.recomanatsActivos &&
       _ciutats.any((c) => c.vendaRecomanats && c.conte(p));
 
   /// Si el local se enseña a la hora [hora]: nunca los que dicen no tener
@@ -1158,15 +1162,16 @@ class _TerracesScreenState extends State<TerracesScreen> {
                     labelStyle: Theme.of(context).textTheme.labelSmall,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  FilterChip(
-                    avatar: const Icon(Icons.star, size: 14, color: _colorRecomanat),
-                    label: Text(l10n.onlyRecommended),
-                    selected: _soloRecomanats,
-                    onSelected: (_) => _toggleSoloRecomanats(),
-                    visualDensity: VisualDensity.compact,
-                    labelStyle: Theme.of(context).textTheme.labelSmall,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
+                  if (LocalesConfig.recomanatsActivos)
+                    FilterChip(
+                      avatar: const Icon(Icons.star, size: 14, color: _colorRecomanat),
+                      label: Text(l10n.onlyRecommended),
+                      selected: _soloRecomanats,
+                      onSelected: (_) => _toggleSoloRecomanats(),
+                      visualDensity: VisualDensity.compact,
+                      labelStyle: Theme.of(context).textTheme.labelSmall,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
                 ],
               ),
               const SizedBox(height: 4),

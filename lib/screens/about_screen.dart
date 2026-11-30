@@ -80,16 +80,19 @@ class _AboutScreenState extends State<AboutScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
           // Para los dueños de locales: abre la web (nada de pagos en la app).
-          FilledButton.tonalIcon(
-            icon: const Icon(Icons.storefront_outlined),
-            label: Text(l10n.haveVenue),
-            onPressed: () => launchUrl(
-                LocalesConfig.paginaLocales(
-                    Localizations.localeOf(context).languageCode),
-                mode: LaunchMode.externalApplication),
-          ),
+          // Solo con "Recomanat" activo: esa página es la de salir destacado.
+          if (LocalesConfig.recomanatsActivos) ...[
+            const SizedBox(height: 16),
+            FilledButton.tonalIcon(
+              icon: const Icon(Icons.storefront_outlined),
+              label: Text(l10n.haveVenue),
+              onPressed: () => launchUrl(
+                  LocalesConfig.paginaLocales(
+                      Localizations.localeOf(context).languageCode),
+                  mode: LaunchMode.externalApplication),
+            ),
+          ],
           if (_ciutats.isNotEmpty) ...[
             const SizedBox(height: 28),
             Text(l10n.availableCities, style: t.titleMedium),

@@ -102,7 +102,10 @@ firmado con la clave de debug no sirve para Google Play).
 
 ### Crear la app y subir
 1. Play Console → Crear app → nombre, idioma (español), app, gratis.
-2. Completa "Configurar tu app": política de privacidad, **anuncios: no**,
+2. Completa "Configurar tu app": política de privacidad, **anuncios: no**
+   (vale mientras `LocalesConfig.recomanatsActivos` sea `false` en
+   `lib/config/locales_config.dart`; si se reactivan los destacados de pago,
+   hay que declarar **anuncios: sí**),
    acceso a la app (todo accesible), clasificación de contenido
    (cuestionario), público objetivo (mayores de 13 o 18), **Seguridad de los
    datos** (ubicación usada para la funcionalidad, no compartida, no
