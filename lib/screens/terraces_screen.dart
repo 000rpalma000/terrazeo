@@ -219,6 +219,7 @@ class _TerracesScreenState extends State<TerracesScreen> {
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       duration: const Duration(seconds: 10),
+      persist: false, // con botón se quedaría fijo (Flutter 3.29+)
       content: Text(l10n.outsideCoverage),
       action: SnackBarAction(label: l10n.seeCities, onPressed: _mostrarCiutats),
     ));
@@ -934,6 +935,9 @@ class _TerracesScreenState extends State<TerracesScreen> {
       SnackBar(
         content: Text(texto),
         duration: const Duration(seconds: 6),
+        // Con botón, SnackBar se queda fijo salvo que se diga lo contrario
+        // (Flutter 3.29+): tapaba la parte de abajo de la pantalla.
+        persist: false,
         action: motivo == MotivoSinUbicacion.sinSenal
             ? SnackBarAction(label: l10n.retry, onPressed: _reintentarUbicacion)
             : SnackBarAction(
