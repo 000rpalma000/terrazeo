@@ -469,7 +469,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditTiles.
   ///
   /// In es, this message translates to:
-  /// **'Mapa base: © MapTiler · © colaboradores de OpenStreetMap.'**
+  /// **'Mapa base: © OpenFreeMap · © OpenMapTiles · © colaboradores de OpenStreetMap.'**
   String get creditTiles;
 
   /// No description provided for @osmAttribution.

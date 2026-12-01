@@ -213,7 +213,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get creditTiles =>
-      'Mapa base: © MapTiler · © col·laboradors d’OpenStreetMap.';
+      'Mapa base: © OpenFreeMap · © OpenMapTiles · © col·laboradors d’OpenStreetMap.';
 
   @override
   String get osmAttribution => '© col·laboradors d’OpenStreetMap';

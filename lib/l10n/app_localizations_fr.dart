@@ -215,7 +215,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get creditTiles =>
-      'Fond de carte : © MapTiler · © contributeurs d’OpenStreetMap.';
+      'Fond de carte : © OpenFreeMap · © OpenMapTiles · © contributeurs d’OpenStreetMap.';
 
   @override
   String get osmAttribution => '© contributeurs d’OpenStreetMap';

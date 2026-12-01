@@ -67,7 +67,7 @@
   "openSourceLicenses": "Llicències de codi obert",
   "aboutIntro": "Busca terrasses i mira si ara mateix s'hi està bé: sol o ombra, vent i temperatura.",
   "creditMap": "Edificis, carrers i locals: © col·laboradors d’OpenStreetMap (ODbL), preparats per Lat41 Lab amb extractes de Geofabrik.",
-  "creditTiles": "Mapa base: © MapTiler · © col·laboradors d’OpenStreetMap.",
+  "creditTiles": "Mapa base: © OpenFreeMap · © OpenMapTiles · © col·laboradors d’OpenStreetMap.",
   "osmAttribution": "© col·laboradors d’OpenStreetMap",
   "creditWeather": "Dades meteorològiques: elaboració pròpia a partir de dades de l'AEMET.",
   "creditSun": "Posició del sol: algorisme de Jean Meeus.",

@@ -32,14 +32,9 @@ intermediario `https://api.lat41lab.com/tiempo` (Worker de Cloudflare en
 [`cloudflare/tiempo/`](cloudflare/tiempo/README.md)), que guarda la clave como
 secreto de Cloudflare. Si no responde, la app usa Open-Meteo.
 
-Para la clave del mapa, `dart_defines.json` en la raíz (en `.gitignore`):
-
-```
-{"MAPTILER_KEY": "…"}
-```
-
-y `flutter run --dart-define-from-file=dart_defines.json`. Con
-`--dart-define=TIEMPO_URL=http://127.0.0.1:8787/tiempo` se usa el Worker en
+El mapa de fondo es de **OpenFreeMap** y no necesita clave (ver
+`lib/config/map_config.dart`). Con
+`flutter run --dart-define=TIEMPO_URL=http://127.0.0.1:8787/tiempo` se usa el Worker en
 local (`npm run dev` en `cloudflare/tiempo/`).
 
 ## Notas

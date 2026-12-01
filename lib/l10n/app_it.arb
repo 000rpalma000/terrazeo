@@ -67,7 +67,7 @@
   "openSourceLicenses": "Licenze open source",
   "aboutIntro": "Trova terrazze e scopri se adesso si sta bene: sole o ombra, vento e temperatura.",
   "creditMap": "Edifici, strade e locali: © contributori di OpenStreetMap (ODbL), preparati da Lat41 Lab da estratti Geofabrik.",
-  "creditTiles": "Mappa di base: © MapTiler · © contributori di OpenStreetMap.",
+  "creditTiles": "Mappa di base: © OpenFreeMap · © OpenMapTiles · © contributori di OpenStreetMap.",
   "osmAttribution": "© contributori di OpenStreetMap",
   "creditWeather": "Dati meteo: elaborati a partire dai dati AEMET.",
   "creditSun": "Posizione del sole: algoritmo di Jean Meeus.",

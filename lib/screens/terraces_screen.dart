@@ -1002,12 +1002,7 @@ class _TerracesScreenState extends State<TerracesScreen> {
         ),
       ),
       children: [
-        TileLayer(
-          urlTemplate: MapConfig.urlTemplate,
-          userAgentPackageName: MapConfig.userAgent,
-          retinaMode: RetinaMode.isHighDensity(context),
-          tileProvider: MapConfig.proveedorTeselas(),
-        ),
+        MapConfig.capaFondo(),
         if (haciaSol != null)
           PolylineLayer(polylines: [
             Polyline(
@@ -1076,8 +1071,7 @@ class _TerracesScreenState extends State<TerracesScreen> {
               ),
           ],
         ),
-        ?MapConfig.logoProveedor(),
-        // Siempre visible, como pide OpenStreetMap (y el proveedor del mapa).
+        // Siempre visible, como piden OpenStreetMap y OpenFreeMap.
         Align(
           alignment: Alignment.bottomRight,
           child: IgnorePointer(
@@ -1086,8 +1080,7 @@ class _TerracesScreenState extends State<TerracesScreen> {
               color: const Color(0xB3FFFFFF),
               child: Text(
                 [
-                  if (MapConfig.atribucionTeselas.isNotEmpty)
-                    MapConfig.atribucionTeselas,
+                  MapConfig.atribucionTeselas,
                   AppLocalizations.of(context).osmAttribution,
                 ].join(' · '),
                 style: const TextStyle(fontSize: 10, color: Color(0xDD000000)),
