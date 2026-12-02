@@ -1,6 +1,6 @@
 # Política de privacidad — Terrazeo
 
-_Última actualización: 2026-09-04_
+_Última actualización: 2026-12-02_
 
 Terrazeo es una aplicación que muestra bares y terrazas cercanas e indica si en
 este momento se está a gusto (sol o sombra, viento y temperatura).
@@ -23,10 +23,12 @@ este momento se está a gusto (sol o sombra, viento y temperatura).
 
 Para funcionar, la app envía las coordenadas del mapa que estás viendo a:
 
-- **OpenStreetMap / Overpass API** — para obtener los bares, edificios y calles
-  de la zona.
-- **Servidor de teselas del mapa** (OpenStreetMap o el proveedor configurado) —
-  para cargar las imágenes del mapa.
+- **Servidor de datos de Lat41 Lab** (data.lat41lab.com, en Cloudflare) —
+  edificios, calles y locales de la zona, preparados a partir de
+  OpenStreetMap (solo qué cuadrícula hace falta, no la ubicación exacta).
+- **OpenFreeMap** (tiles.openfreemap.org) — datos del mapa de fondo.
+
+La política completa y vigente es https://lat41lab.com/privacy.html.
 
 Los datos meteorológicos se obtienen de **AEMET** (Agencia Estatal de
 Meteorología) mediante una consulta que **no incluye tu ubicación**.
@@ -53,7 +55,7 @@ hola@lat41lab.com
 
 # Privacy Policy — Terrazeo (English)
 
-_Last updated: 2026-09-04_
+_Last updated: 2026-12-02_
 
 Terrazeo shows nearby bars and terraces and tells you whether it's pleasant
 right now (sun or shade, wind and temperature).
@@ -74,10 +76,11 @@ personal data on our own servers. No ads, no analytics, no tracking.
 
 To work, the app sends the coordinates of the map you are viewing to:
 
-- **OpenStreetMap / Overpass API** — to fetch nearby bars, buildings and
-  streets.
-- **Map tile server** (OpenStreetMap or the configured provider) — to load map
-  images.
+- **Lat41 Lab data server** (data.lat41lab.com, on Cloudflare) — nearby
+  bars, buildings and streets, prepared from OpenStreetMap.
+- **OpenFreeMap** (tiles.openfreemap.org) — background map data.
+
+The full, current policy is https://lat41lab.com/privacy.html.
 
 Weather data comes from **AEMET** (Spanish State Meteorological Agency) through
 a request that **does not include your location**.

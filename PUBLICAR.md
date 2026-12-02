@@ -102,10 +102,10 @@ firmado con la clave de debug no sirve para Google Play).
 
 ### Crear la app y subir
 1. Play Console → Crear app → nombre, idioma (español), app, gratis.
-2. Completa "Configurar tu app": política de privacidad, **anuncios: no**
-   (vale mientras `LocalesConfig.recomanatsActivos` sea `false` en
-   `lib/config/locales_config.dart`; si se reactivan los destacados de pago,
-   hay que declarar **anuncios: sí**),
+2. Completa "Configurar tu app": política de privacidad, **anuncios: sí**
+   desde la 1.1.0 (los locales destacados de pago cuentan como anuncios; si
+   algún día se pone `LocalesConfig.recomanatsActivos = false`, se puede
+   volver a «no»),
    acceso a la app (todo accesible), clasificación de contenido
    (cuestionario), público objetivo (mayores de 13 o 18), **Seguridad de los
    datos** (ubicación usada para la funcionalidad, no compartida, no
@@ -114,10 +114,12 @@ firmado con la clave de debug no sirve para Google Play).
    móvil, descripción breve (80) y completa.
 4. Compila:
    ```sh
-   flutter build appbundle --release --build-name=1.0.0 --build-number=1
+   flutter build appbundle --release   # versión y build de pubspec.yaml
    ```
-   (sube `--build-number` en cada envío: Google Play no acepta dos AAB con el
-   mismo versionCode).
+   (sube el número tras el `+` de `version:` en `pubspec.yaml` en cada
+   envío, y la versión de `AboutScreen` igual: lo comprueba
+   `test/version_test.dart`. Google Play no acepta dos AAB con el mismo
+   versionCode).
    y sube `build/app/outputs/bundle/release/app-release.aab` a **Pruebas →
    Prueba cerrada**, añade a los 12 testers y espera los 14 días.
 5. Después: **Solicitar acceso a producción** → revisión (unos días) →

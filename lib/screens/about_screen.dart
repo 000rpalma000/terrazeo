@@ -12,7 +12,7 @@ import '../widgets/intro_sheet.dart';
 
 /// Pantalla "Acerca de": descripción, fuentes de datos, y licencias.
 class AboutScreen extends StatefulWidget {
-  const AboutScreen({super.key, this.version = '1.0.0'});
+  const AboutScreen({super.key, this.version = '1.1.0'});
 
   final String version;
 
