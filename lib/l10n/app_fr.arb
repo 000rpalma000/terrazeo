@@ -116,7 +116,7 @@
   "haveVenue": "Vous avez un établissement ? Apparaissez sur Terrazeo",
   "availableCities": "Villes disponibles",
   "availableCitiesIntro": "Dans ces villes, nous avons nos propres données de rues et de bâtiments : les ombres s'affichent tout de suite. Ailleurs, l'app fonctionne aussi mais peut être plus lente.",
-  "outsideCoverage": "Nous n'avons pas encore nos propres données ici : les bâtiments peuvent tarder à s'afficher ou manquer. L'app fonctionne mieux dans les villes disponibles.",
+  "outsideCoverage": "Nous n'avons pas encore de données ici : ni bâtiments, ni ombres, ni établissements. Terrazeo fonctionne dans les villes disponibles.",
   "seeCities": "Voir les villes",
   "statusSolParcial": "Soleil partiel"
 }

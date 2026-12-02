@@ -383,7 +383,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get outsideCoverage =>
-      'Aquí encara no tenim dades pròpies: els edificis poden trigar a carregar-se o no sortir. Funciona millor a les ciutats disponibles.';
+      'Aquí encara no tenim dades: no surten edificis, ombres ni locals. Terrazeo funciona a les ciutats disponibles.';
 
   @override
   String get seeCities => 'Veure ciutats';

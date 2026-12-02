@@ -116,7 +116,7 @@
   "haveVenue": "Own a venue? Get on Terrazeo",
   "availableCities": "Available cities",
   "availableCitiesIntro": "In these cities we have our own street and building data, so shade appears instantly. Elsewhere the app still works but may be slower.",
-  "outsideCoverage": "We don't have our own data here yet: buildings may load slowly or not at all. It works best in the available cities.",
+  "outsideCoverage": "We don't have data here yet: no buildings, shade or venues. Terrazeo works in the available cities.",
   "seeCities": "See cities",
   "statusSolParcial": "Partial sun"
 }

@@ -763,7 +763,7 @@ abstract class AppLocalizations {
   /// No description provided for @outsideCoverage.
   ///
   /// In es, this message translates to:
-  /// **'Aquí todavía no tenemos datos propios: los edificios pueden tardar en cargarse o no aparecer. Funciona mejor en las ciudades disponibles.'**
+  /// **'Aquí todavía no tenemos datos: no salen edificios, sombras ni locales. Terrazeo funciona en las ciudades disponibles.'**
   String get outsideCoverage;
 
   /// No description provided for @seeCities.

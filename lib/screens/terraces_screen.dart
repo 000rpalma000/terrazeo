@@ -59,6 +59,8 @@ class _TerracesScreenState extends State<TerracesScreen> {
   /// Ciudades con datos propios (para el aviso fuera de cobertura y para
   /// saber dónde se vende "Recomanat").
   List<Ciutat> _ciutats = const [];
+  /// Se completa al cerrar la introducción del arranque.
+  final _introCerrada = Completer<void>();
   bool _avisoCoberturaMostrado = false;
 
   /// Locales recomendados vigentes, por osmId. Solo cambian cómo se enseña
@@ -70,20 +72,21 @@ class _TerracesScreenState extends State<TerracesScreen> {
 
   LatLng _centro = LocationService.fallback;
 
+  /// Centro del mapa en la última actualización de la vista.
+  LatLng _centroVista = LocationService.fallback;
+
   /// Ubicación actual del usuario (null hasta que se obtiene).
   LatLng? _miUbicacion;
 
-  // Locales: los empaquetados en la app (al instante) + los que llegan de
-  // Overpass con cada tesela. Contexto (edificios, calles) por teselas.
+  // Locales: los empaquetados en la app (al instante) + los que llegan con
+  // cada tesela de los datos propios. Contexto (edificios, calles) por teselas.
   BaresEmpaquetados _empaquetados = const BaresEmpaquetados([], [], '');
   final Map<String, Bar> _baresPorId = {};
   final Map<Tesela, ZonaOsm> _teselas = {};
 
   /// Locales "de base" que nunca se descartan de memoria: los empaquetados
-  /// (Barcelona) + los de cada ciudad descargada entera.
+  /// (Barcelona).
   final Map<String, Bar> _baresBase = {};
-  final Set<Region> _regionesListas = {};
-  final Set<Region> _regionesEnCurso = {};
   IndiceEdificios _indiceEdif = IndiceEdificios.vacio;
   IndiceSegmentos _indiceVias = IndiceSegmentos.vacio;
 
@@ -131,7 +134,7 @@ class _TerracesScreenState extends State<TerracesScreen> {
 
   static const _diagMaxVisibleM = 2200.0;
 
-  /// Teselas por petición a Overpass (las más cercanas al centro primero).
+  /// Teselas por tanda de descargas (las más cercanas al centro primero).
   static const _teselasPorPeticion = 4;
 
   /// La primera petición, más pequeña: lo más cercano llega antes.
@@ -160,7 +163,8 @@ class _TerracesScreenState extends State<TerracesScreen> {
     // La introducción sale en cada apertura.
     if (mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) mostrarIntro(context);
+        if (!mounted) return _introCerrada.complete();
+        mostrarIntro(context).whenComplete(_introCerrada.complete);
       });
     }
   }
@@ -210,12 +214,21 @@ class _TerracesScreenState extends State<TerracesScreen> {
     _quizaAvisarCobertura(_centro);
   }
 
+  bool _fueraDeCobertura(LatLng p) =>
+      _ciutats.isNotEmpty && !_ciutats.any((c) => c.conte(p));
+
   /// Una vez por sesión: si el usuario está fuera de las ciudades con datos
   /// propios, se lo decimos con la lista (allí funciona mejor).
   void _quizaAvisarCobertura(LatLng p) {
-    if (_avisoCoberturaMostrado || _ciutats.isEmpty) return;
-    if (_ciutats.any((c) => c.conte(p))) return;
+    if (_avisoCoberturaMostrado || !_fueraDeCobertura(p)) return;
     _avisoCoberturaMostrado = true;
+    // Después de la introducción: debajo de ella no se vería.
+    _introCerrada.future.then((_) {
+      if (mounted) _avisarCobertura();
+    });
+  }
+
+  void _avisarCobertura() {
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       duration: const Duration(seconds: 10),
@@ -349,6 +362,7 @@ class _TerracesScreenState extends State<TerracesScreen> {
     } catch (_) {
       return;
     }
+    _centroVista = centro;
     final diag = Geo.distancia(bounds.southWest, bounds.northEast);
 
     if (diag > _diagMaxVisibleM) {
@@ -374,7 +388,6 @@ class _TerracesScreenState extends State<TerracesScreen> {
           .compareTo(Geo.distancia(centro, b.centro)));
     if (faltan.isEmpty) {
       if (_error) setState(() => _error = false); // no falta nada
-      unawaited(_asegurarCiudad(centro, bounds));
       _quizaAvisarCobertura(centro);
       return;
     }
@@ -393,8 +406,6 @@ class _TerracesScreenState extends State<TerracesScreen> {
         for (final t in faltan)
           if (!guardadas.containsKey(t)) t,
       ];
-      // Los edificios tienen prioridad: nunca a la vez que la ciudad.
-      if (porBajar.isNotEmpty) _osm.cancelarRegion();
       if (porBajar.isEmpty) _error = false;
       // Si el usuario se mueve, se corta: primero lo nuevo.
       var k = 0;
@@ -418,8 +429,6 @@ class _TerracesScreenState extends State<TerracesScreen> {
       _pendiente = false;
       unawaited(_refrescarPorVista());
     } else if (mounted) {
-      // Con los edificios ya pedidos, Overpass queda libre para la ciudad.
-      unawaited(_asegurarCiudad(centro, bounds));
       _quizaAvisarCobertura(centro);
     }
   }
@@ -442,7 +451,7 @@ class _TerracesScreenState extends State<TerracesScreen> {
       for (final t in orden.skip(_maxTeselas * 2 ~/ 3)) {
         _teselas.remove(t);
       }
-      // Locales: los empaquetados siempre; de Overpass, solo los de teselas
+      // Locales: los empaquetados siempre; los demás, solo los de teselas
       // que siguen en memoria.
       _baresPorId
         ..clear()
@@ -458,40 +467,6 @@ class _TerracesScreenState extends State<TerracesScreen> {
         _baresPorId[b.osmId] = b;
       }
     }
-  }
-
-  /// Descarga en segundo plano todos los locales de la ciudad (región de
-  /// ~11 km) en la que está [p], una sola vez: queda guardada 30 días y a
-  /// partir de ahí sus locales salen al instante, como los de Barcelona.
-  ///
-  /// No hace nada si los locales empaquetados ya cubren la [vista] con
-  /// ~1 km de margen (Barcelona), si la cubren los datos propios (llegan
-  /// con las cuadrículas), ni mientras se descargan edificios.
-  Future<void> _asegurarCiudad(LatLng p, LatLngBounds vista) async {
-    const margen = 0.01; // ~1 km
-    final s = vista.south - margen, w = vista.west - margen;
-    final n = vista.north + margen, e = vista.east + margen;
-    if (_descargando || _empaquetados.cubreZona(s, w, n, e)) return;
-    if (await _osm.datosPropiosCubren(s, w, n, e)) return;
-    if (_descargando || !mounted) return;
-    final r = Region.de(p);
-    if (_regionesListas.contains(r) ||
-        _regionesEnCurso.contains(r) ||
-        _empaquetados.cubreRegion(r)) {
-      return;
-    }
-    _regionesEnCurso.add(r);
-    _osm.cargarRegion(r).then((bares) {
-      _regionesListas.add(r);
-      for (final b in bares) {
-        _baresBase[b.osmId] = b;
-        _baresPorId[b.osmId] = b;
-      }
-      if (mounted) _recalcularVisible();
-    }).catchError((Object e) {
-      // Sin red o Overpass caído: se reintenta en el próximo movimiento.
-      debugPrint('[osm] no se pudo bajar la ciudad ${r.clave}: $e');
-    }).whenComplete(() => _regionesEnCurso.remove(r));
   }
 
   /// La tesela de [p] tiene edificios y sus sombras ya calculadas.
@@ -1181,7 +1156,7 @@ class _TerracesScreenState extends State<TerracesScreen> {
           child: SizedBox(height: 34, child: _chipsHora(l10n)),
         ),
         const SizedBox(height: 4),
-        // Overpass no ha respondido: se ve lo que hay (caché y locales en
+        // Los datos no han llegado: se ve lo que hay (caché y locales en
         // gris) y un aviso fijo, que no se pierde detrás de otra ventana.
         if (_error && !_demasiadoLejos && _terrazas.isNotEmpty)
           _avisoSinEdificios(l10n),
@@ -1204,7 +1179,18 @@ class _TerracesScreenState extends State<TerracesScreen> {
         else if (!_cargando && !_cargandoZona && _terrazas.isEmpty)
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Text(l10n.noBars),
+            // Fuera de las ciudades con datos no es que no haya bares.
+            child: _fueraDeCobertura(_centroVista)
+                ? Text.rich(TextSpan(children: [
+                    TextSpan(text: '${l10n.outsideCoverage} '),
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: TextButton(
+                          onPressed: _mostrarCiutats,
+                          child: Text(l10n.seeCities)),
+                    ),
+                  ]))
+                : Text(l10n.noBars),
           )
         else
           Flexible(

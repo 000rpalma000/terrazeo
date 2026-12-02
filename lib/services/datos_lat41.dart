@@ -7,9 +7,10 @@ import 'package:http/http.dart' as http;
 
 /// Datos propios de Lat41 Lab: edificios, calles y locales de OpenStreetMap
 /// ya cortados en las mismas cuadrículas que usa la app, servidos desde
-/// Cloudflare (`data.lat41lab.com`). En las zonas cubiertas sustituyen a
-/// Overpass: llegan en ~100 ms en vez de 30-70 s y no dependen de un
-/// servicio público saturado. Formato en `tool/datos/FORMATO.md`.
+/// Cloudflare (`data.lat41lab.com`). Son la única fuente de edificios,
+/// calles y locales (ya no se consulta Overpass en vivo): fuera de las
+/// ciudades cubiertas no hay datos. Formato y cómo se generan, en
+/// `tool/datos/` del repo de Terrazeo.
 class DatosLat41 {
   DatosLat41(this._client, {String? base, this.directorio})
       : base = base ?? _baseDefinida;
@@ -33,7 +34,7 @@ class DatosLat41 {
 
   /// El manifiesto vigente: del disco si es de hoy, si no de la red (y si la
   /// red falla, el último guardado aunque sea viejo). `null` si no hay
-  /// ninguno: entonces todo va por Overpass.
+  /// ninguno (sin red la primera vez): entonces no hay datos.
   Future<Manifiesto?> manifiesto() => _manifiesto ??= _cargarManifiesto()
     ..then((m) {
       if (m == null) _manifiesto = null; // se reintenta la próxima vez
@@ -105,9 +106,9 @@ class DatosLat41 {
     return utf8.decode(r.bodyBytes);
   }
 
-  /// Convierte una cuadrícula al formato de elementos de Overpass
-  /// (`type`, `id`, `tags`, `nodes`, `geometry`, `bounds`, `lat`/`lon`), el
-  /// que ya entienden los procesadores de la app. Con [vias], solo se
+  /// Convierte una cuadrícula al formato de elementos de OSM (el JSON de
+  /// Overpass: `type`, `id`, `tags`, `nodes`, `geometry`, `bounds`,
+  /// `lat`/`lon`), el que entienden los procesadores de la app. Con [vias], solo se
   /// quedan las vías de esos tipos.
   static List<Map<String, dynamic>> aElementos(String cuerpo,
       {Set<String>? vias}) {

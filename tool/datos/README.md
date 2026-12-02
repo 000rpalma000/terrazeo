@@ -1,13 +1,57 @@
 # Datos propios de Lat41 Lab
 
 Edificios, calles y locales de OpenStreetMap, cortados en cuadrículas y
-servidos desde Cloudflare R2 en `https://data.lat41lab.com/osm/v1/`. En las
-zonas cubiertas (Barcelona y las ciudades de [`ciudades.json`](ciudades.json):
-capitales de la UE, Reino Unido, Noruega y Suiza, y las ciudades europeas de
-más de ~500.000 habitantes) **Terrazeo y Alombra los usan en lugar de
-Overpass**: llegan en unos 100 ms y no dependen de un servicio público
-saturado. Fuera de esas zonas, o si `data.lat41lab.com` falla, las apps
-siguen usando Overpass.
+servidos desde Cloudflare R2 en `https://data.lat41lab.com/osm/v1/`.
+**Son la única fuente de datos de Terrazeo y Alombra:** desde la 1.1.0
+(Terrazeo) y la 1.0.1 (Alombra) las apps ya no consultan Overpass en vivo.
+Cubren las 142 zonas de [`ciudades.json`](ciudades.json): Barcelona y su
+región metropolitana, las ciudades españolas de más de 100.000 habitantes,
+las capitales de la UE, Reino Unido, Noruega y Suiza, y las ciudades
+europeas de más de ~500.000 habitantes.
+
+Fuera de esas zonas las apps no tienen edificios, calles ni locales:
+Terrazeo lo avisa (con la lista de ciudades) y Alombra no calcula la ruta y
+dice que allí aún no hay datos. Si `data.lat41lab.com` no responde, usan
+lo que tengan guardado (30 días en Terrazeo, 14 en Alombra) y si no, avisan
+de que no se han podido cargar los datos.
+
+## Añadir una ciudad nueva (paso a paso)
+
+1. Añade una línea a [`ciudades.json`](ciudades.json) copiando otra y
+   cambiando `id` (sin espacios ni acentos), `nombre`, `nombres`
+   (`ca`/`es`/`en`), `pais` (código ISO de 2 letras), `centro`
+   (`[lat, lon]`), `radio_km` (5 a 15; ver más abajo) y `venda_recomanats`
+   (`true` solo si allí se venden los destacados). `caja`, `extractos` y
+   `grupo` se rellenan solos en el paso siguiente.
+2. Recalcula caja, extractos y grupos:
+   ```sh
+   curl -o /tmp/index-v1.json https://download.geofabrik.de/index-v1.json
+   python3 tool/datos/elegir_extractos.py tool/datos/ciudades.json /tmp/index-v1.json
+   ```
+3. Commit y push. Luego en GitHub → *Actions* → **Datos OSM** → *Run
+   workflow*, con el `grupo` de la ciudad nueva en «Solo estos grupos»
+   (o vacío para todos). Tarda unos minutos; al acabar, la ciudad sale en
+   `https://data.lat41lab.com/ciutats.json`.
+4. Las apps la ven sin publicar versión nueva: el manifiesto se revisa cada
+   hora y `ciutats.json` cada día.
+
+## Actualización periódica
+
+Automática: la acción **Datos OSM** se ejecuta el **día 2 de cada mes**
+con los extractos del día de Geofabrik y sube solo las cuadrículas que han
+cambiado (detalles en [Actualización](#actualización)). Qué vigilar:
+
+- GitHub avisa por correo si la ejecución falla. Los grupos que fallan se
+  reintentan solos una vez; si aún así fallan, conservan los datos del mes
+  anterior. Se puede relanzar a mano solo con esos grupos.
+- Coste: R2 y Workers en el plan gratuito de Cloudflare (10 GB de
+  almacenamiento, 1 millón de escrituras al mes; cada mes cambia ~15 % de
+  las cuadrículas). Las Actions no cuestan nada mientras el repo de
+  Terrazeo sea público; si pasa a privado, gastan minutos del plan
+  gratuito de GitHub (2.000 al mes).
+- GitHub a veces retrasa unas horas o se salta las ejecuciones
+  programadas. Si el día 3 no hay ejecución del día 2 en *Actions*, lánzala
+  a mano (*Run workflow*, sin grupos).
 
 ## Cómo se generan
 
