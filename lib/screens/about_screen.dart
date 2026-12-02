@@ -80,16 +80,15 @@ class _AboutScreenState extends State<AboutScreen> {
               ),
             ],
           ),
-          // Para los dueños de locales: abre la web (nada de pagos en la app).
-          // Solo con "Recomanat" activo: esa página es la de salir destacado.
+          // Para los dueños de locales: solo un correo (en la app no hay pagos
+          // ni enlaces a páginas de pago). Solo con "Recomanat" activo.
           if (LocalesConfig.recomanatsActivos) ...[
             const SizedBox(height: 16),
             FilledButton.tonalIcon(
               icon: const Icon(Icons.storefront_outlined),
               label: Text(l10n.haveVenue),
               onPressed: () => launchUrl(
-                  LocalesConfig.paginaLocales(
-                      Localizations.localeOf(context).languageCode),
+                  LocalesConfig.correoDestacado(asunto: l10n.haveVenue),
                   mode: LaunchMode.externalApplication),
             ),
           ],

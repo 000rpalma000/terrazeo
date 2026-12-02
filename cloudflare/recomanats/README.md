@@ -4,17 +4,39 @@ Worker de Cloudflare en `https://pagos.lat41lab.com/stripe/webhook` que
 recibe los webhooks de Stripe y mantiene la lista pública de locales
 recomendados en R2: `https://data.lat41lab.com/recomanats.json`.
 
-- **Cobro:** suscripción de 5 €/mes (IVA incluido) con el enlace de pago de
-  Stripe. La app solo abre el navegador; no hay pagos dentro de la app.
+- **Cobro:** suscripción de 5 €/mes (IVA incluido) con un enlace de pago
+  (Payment Link) de Stripe. **En la app no hay pagos ni enlaces de pago**:
+  el botón «Aparece como Destacado» solo abre un correo con el local y la
+  referencia, y respondemos con su enlace personal (ver
+  [MONETIZACION.md](../../MONETIZACION.md)).
 - **Qué local paga:** el enlace lleva `?client_reference_id=node_123` (el id
   de OpenStreetMap con `_` en lugar de `/`, porque Stripe solo admite
-  letras, números, `-` y `_`).
+  letras, números, `-` y `_`). Se genera con
+  `npm run enlace -- node_123 [--real] [--idioma es] [--correo x@y.com]`,
+  a partir de los enlaces base de [`enlaces_pago.json`](enlaces_pago.json).
 - **Lo que hace la app con los destacados:** icono con estrella, etiqueta
   "Destacat" (traducida) con el aviso "Patrocinat · paga per aparèixer
   destacat…", primeros a igual confort y filtro "Només destacats". **Nunca
   cambia los cálculos de sol, sombra o viento.**
-- **Desde la ficha:** en Android, el botón abre el pago de Stripe con el
-  local ya indicado; en iPhone, la página `lat41lab.com/locals.html`.
+
+## Probar el flujo completo en modo de prueba
+
+1. En Stripe, con el interruptor **Modo de prueba**: producto
+   «Destacado en Terrazeo», precio recurrente de 5 €/mes y un Payment Link.
+   Copia su URL (`https://buy.stripe.com/test_…`) en `"prueba"` de
+   `enlaces_pago.json`.
+2. En *Developers → Webhooks* (modo de prueba) debe haber un destino a
+   `https://pagos.lat41lab.com/stripe/webhook` con los eventos de la tabla
+   de abajo, y su secreto en `STRIPE_WEBHOOK_SECRET` (ya está puesto; si se
+   rehace el webhook: `npx wrangler secret put STRIPE_WEBHOOK_SECRET`).
+3. `npm run enlace -- node_13240433273` y paga con la tarjeta de prueba
+   `4242 4242 4242 4242` (fecha futura, cualquier CVC).
+4. En unos segundos el local está en
+   `https://data.lat41lab.com/recomanats_prueba.json`. Para verlo en el
+   móvil, la APK de prueba se compila con
+   `--dart-define=RECOMANATS_URL=https://data.lat41lab.com/recomanats_prueba.json`.
+5. Baja: cancela la suscripción de prueba en Stripe; el local pasa a
+   `"estado": "baja"` y deja de salir al llegar su `fin`.
 
 ## Modo real y modo de prueba
 

@@ -1,0 +1,5 @@
+{
+  "_nota": "Enlaces de pago (Payment Links) de Stripe de la suscripción de 5 €/mes. No son secretos. 'prueba' es el del modo de prueba (buy.stripe.com/test_…); 'real' se rellena solo cuando se decida cobrar de verdad.",
+  "prueba": "",
+  "real": ""
+}

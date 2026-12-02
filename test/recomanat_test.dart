@@ -24,7 +24,7 @@ void main() {
     expect(m.keys, unorderedEquals(['node/1', 'way/3']));
   });
 
-  test('texto en el idioma de la app o en otro, y foto solo https', () {
+  test('texto en el idioma de la app o en otro, y foto solo de data.lat41lab.com', () {
     final m = Recomanat.parse(
         json([
           {
@@ -39,6 +39,11 @@ void main() {
             'fin': '2027-01-01T00:00:00Z',
             'foto': 'https://data.lat41lab.com/fotos/2.jpg',
           },
+          {
+            'osm': 'node/3',
+            'fin': '2027-01-01T00:00:00Z',
+            'foto': 'https://otra-web.example/3.jpg',
+          },
         ]),
         ahora);
     final r = m['node/1']!;
@@ -46,7 +51,8 @@ void main() {
     expect(r.texto('es'), 'Terrassa al sol'); // "es" vacío: el siguiente
     expect(r.texto('de'), 'Terrassa al sol');
     expect(r.foto, isNull);
-    expect(m['node/2']!.foto, startsWith('https://'));
+    expect(m['node/2']!.foto, 'https://data.lat41lab.com/fotos/2.jpg');
+    expect(m['node/3']!.foto, isNull); // de otra web: no
     expect(m['node/2']!.texto('ca'), isNull);
   });
 
@@ -55,8 +61,14 @@ void main() {
     expect(Recomanat.parse('{"locales": 3}', ahora), isEmpty);
   });
 
-  test('el botón de destacar abre la web, nunca el pago', () {
-    expect(LocalesConfig.paginaLocales('ca').toString(),
-        'https://lat41lab.com/locals?lang=ca');
+  test('el botón de destacar abre un correo, nunca un pago', () {
+    final u = LocalesConfig.correoDestacado(
+        asunto: 'Bar Pepe', cuerpo: 'Referencia: node_1');
+    expect(u.scheme, 'mailto');
+    expect(u.path, LocalesConfig.correo);
+    expect(u.toString(), isNot(contains('stripe')));
+    expect(u.toString(), contains('Bar%20Pepe'));
+    expect(LocalesConfig.referencia('node/123'), 'node_123');
+    expect(LocalesConfig.referencia('way/9'), 'way_9');
   });
 }

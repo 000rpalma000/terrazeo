@@ -1,6 +1,8 @@
-/// Enlaces para los dueños de locales ("Recomanat per Terrazeo"). El cobro
-/// se hace en la web, fuera de la app: la app solo abre el navegador, tanto
-/// en iPhone como en Android (normas de pago de App Store y Google Play).
+/// Dueños de locales ("Recomanat per Terrazeo"). El cobro (5 €/mes con
+/// Stripe) se hace fuera de la app: la app solo abre un correo con el local
+/// ya indicado y nosotros respondemos con el enlace de pago. Así la app no
+/// lleva a ningún medio de pago, ni en Android ni en iPhone (normas de pago
+/// de Google Play y App Store). Ver MONETIZACION.md.
 class LocalesConfig {
   /// Interruptor de "Recomanat per Terrazeo" (locales destacados de pago).
   ///
@@ -10,13 +12,19 @@ class LocalesConfig {
   /// destacados ("Aparece como Destacado" y "¿Tienes un local?"). El correo
   /// gratuito "Reclámalo gratis" para corregir datos sigue.
   ///
-  /// Para reactivarlo basta con ponerlo a `true` (ver PUBLICAR.md: entonces
-  /// hay que declarar anuncios en las tiendas).
-  static const recomanatsActivos = false;
+  /// Con `true` hay que declarar **anuncios: sí** en las tiendas (ver
+  /// PUBLICAR.md). Para apagarlo otra vez basta con ponerlo a `false`.
+  static const recomanatsActivos = true;
 
   static const correo = 'hola@lat41lab.com';
 
-  /// Página para los locales en la web, en el idioma de la app.
-  static Uri paginaLocales(String idioma) =>
-      Uri.https('lat41lab.com', '/locals', {'lang': idioma});
+  /// Correo para pedir salir como destacado.
+  static Uri correoDestacado({required String asunto, String? cuerpo}) =>
+      Uri.parse('mailto:$correo'
+          '?subject=${Uri.encodeComponent(asunto)}'
+          '${cuerpo == null ? '' : '&body=${Uri.encodeComponent(cuerpo)}'}');
+
+  /// Referencia del local para el enlace de pago de Stripe
+  /// (`client_reference_id`): `node/123` → `node_123`.
+  static String referencia(String osmId) => osmId.replaceAll('/', '_');
 }

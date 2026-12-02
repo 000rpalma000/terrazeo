@@ -52,7 +52,10 @@ class Recomanat {
         osmId: osm,
         fin: fin,
         nombre: (e['nombre'] ?? '').toString(),
-        foto: foto is String && foto.startsWith('https://') ? foto : null,
+        // Solo de nuestro servidor: ningún tercero ve la IP de quien mira.
+        foto: foto is String && foto.startsWith('https://data.lat41lab.com/')
+            ? foto
+            : null,
         textos: {
           if (e['texto'] is Map)
             for (final t in (e['texto'] as Map).entries)

@@ -1,81 +1,81 @@
-# Monetización (apagada hoy)
+# Monetización: «Recomanat per Terrazeo» (destacados de pago)
 
-Terrazeo se publica **sin anuncios y sin cobros**. Todo lo necesario para
-activarlos más adelante está en este repo.
+Desde la 1.1.0 Terrazeo vende a los locales salir **destacados**:
+**5 €/mes (IVA incluido)**, suscripción con Stripe, **sin pagos dentro de la
+app**. Solo se ofrece en las ciudades con `venda_recomanats: true` en
+`tool/datos/ciudades.json` (hoy, las 61 de España). Se apaga con
+`LocalesConfig.recomanatsActivos = false` (`lib/config/locales_config.dart`).
 
-## 1. Anuncios (AdMob)
+## Qué ve el usuario
 
-El código completo con anuncios está guardado en la rama
-**`con-anuncios-admob`**: intersticial cada 3 toques en el mapa, oferta de
-"quitar anuncios" y sección en Acerca de. Usa los IDs de prueba de Google.
+Un local destacado lleva estrella en el mapa, la etiqueta «Destacado» con el
+aviso «Patrocinado · paga para aparecer destacado…», sale primero a igual
+confort y hay un filtro «Solo destacados». **Nunca cambia el cálculo de sol,
+sombra o viento.** La etiqueta es obligatoria: la normativa europea de
+consumo exige decir cuándo un puesto en un listado está pagado.
 
-Para recuperarlo:
+## Cómo se vende (sin pagos en la app)
 
-```sh
-git checkout con-anuncios-admob -- lib/services/ads_service.dart lib/services/search_gate.dart
-# y volver a añadir en pubspec.yaml:  google_mobile_ads: ^9.1.0
-```
+1. En la ficha de un local, «Aparece como Destacado» (o «¿Tienes un local?»
+   en «Acerca de») **solo abre un correo** a hola@lat41lab.com con el nombre
+   del local, su enlace de OpenStreetMap y la referencia (`node_123`).
+2. Respondemos con las condiciones (`lat41lab.com/locals`) y el **enlace de
+   pago personal** del local:
+   ```sh
+   cd cloudflare/recomanats
+   npm run enlace -- node_123 --idioma es                  # modo de prueba
+   npm run enlace -- node_123 --idioma es --real           # cobro real
+   ```
+   (los enlaces base de Stripe están en `cloudflare/recomanats/enlaces_pago.json`).
+3. El local paga en Stripe. El webhook (`pagos.lat41lab.com`) lo **da de
+   alta solo** en `recomanats.json` y la app lo enseña en menos de 1 hora.
+4. **Bajas:** cada pago mensual amplía la fecha de fin. Si cancela (desde
+   el portal de clientes de Stripe) o deja de pagar, sigue destacado hasta
+   el final del mes pagado y luego deja de serlo solo.
+5. Nombre, foto y texto del destacado se ponen a mano en `recomanats.json`.
+   La foto tiene que estar en `https://data.lat41lab.com/…` (la app no
+   carga fotos de otras webs, para que nadie más vea la IP de quien mira).
 
-Después, revisar el diff de la rama para restaurar:
-- `lib/screens/terraces_screen.dart`: `AdsService.instancia.inicializar()` en
-  `initState`, y `_contarToque()` / `_ofrecerQuitarAnuncios()`.
-- `lib/screens/about_screen.dart`: sección de anuncios.
-- `ios/Runner/Info.plist`: `GADApplicationIdentifier`.
-- `android/app/src/main/AndroidManifest.xml`: meta-data
-  `com.google.android.gms.ads.APPLICATION_ID`.
+Detalles del Worker, los modos real y de prueba y cómo editar la lista a
+mano: [`cloudflare/recomanats/README.md`](cloudflare/recomanats/README.md).
 
-Antes de publicar con anuncios:
-1. Cuenta en <https://admob.google.com>, registrar la app y crear un bloque
-   intersticial. Poner los IDs reales en lugar de los de prueba.
-2. Hacer real la compra "quitar anuncios" (paquete `in_app_purchase` y un
-   producto en App Store Connect / Google Play Console). Hoy es un simulacro.
-3. **Privacidad:** actualizar `PRIVACY.md` y `docs/privacy.html` (AdMob recoge
-   el identificador de publicidad), la etiqueta de privacidad de App Store, la
-   sección "Seguridad de los datos" de Google Play y marcar "contiene
-   anuncios". En la UE hace falta el aviso de consentimiento (Google UMP), y en
-   iOS el aviso de seguimiento (ATT) si se usan anuncios personalizados.
-4. Darse de alta como autónomo (o empresa) si los ingresos pasan a ser una
-   actividad económica.
+## Normas de Google Play y App Store
 
-## 2. Locales destacados (suscripción para bares)
+- **Qué se vende:** publicidad a negocios. No es contenido ni una función
+  de la app para quien la usa, que no paga nada.
+- **Google Play.** Su política de pagos obliga a usar Google Play Billing en
+  las compras de contenido o funciones *dentro* de la app. Además, la
+  sección 4 prohíbe llevar a los usuarios a otro medio de pago con «botones,
+  enlaces, mensajes… u otras llamadas a la acción» dentro de la app. Por eso
+  la app no enseña precios ni enlaces a páginas de pago: solo abre un
+  correo, y el enlace de pago llega fuera de la app. La política permite
+  comunicarse fuera de la app («Outside of your app, you are free to
+  communicate with your users about alternative purchase options»).
+- **App Store.** La norma 3.1.1 afecta a lo que se desbloquea dentro de la
+  app. Por la misma razón, en iPhone tampoco hay enlaces de pago.
+- **En las tiendas hay que declarar «Contiene anuncios: Sí»** (ver
+  PUBLICAR.md) y, en Apple, revisar el estado de comerciante (*trader*) de
+  la UE.
+- No hay una línea de la política que hable expresamente de destacados
+  vendidos a negocios. Si Google lo cuestiona en la revisión, la salida
+  rápida es `recomanatsActivos = false` y una versión nueva.
 
-Está programado pero **fuera de `main`**: el código completo está en la rama
-**`con-destacados`** (`lib/services/destacados_service.dart`,
-`assets/data/destacados.json`, la cadena `sponsored` de los 6 idiomas y los
-cambios en `lib/screens/terraces_screen.dart`). Para recuperarlo, fusiona o
-copia esos cambios desde esa rama.
+## Antes de cobrar al primer local
 
-Un local destacado:
-- sale el primero de la lista y en el mapa lleva una estrella más grande;
-- siempre lleva la etiqueta **"Patrocinado"** (la normativa europea de consumo
-  obliga a decir cuándo un puesto en un ranking está pagado).
+- Alta de autónomo (o empresa) y facturas con IVA (Stripe Tax o facturas
+  de Stripe Billing).
+- Condiciones del servicio en `lat41lab.com/locals` (precio, qué incluye,
+  baja). Ya están en la web.
+- Stripe en **modo real**: producto de 5 €/mes, Payment Link real en
+  `enlaces_pago.json`, webhook real apuntando a
+  `https://pagos.lat41lab.com/stripe/webhook` (eventos
+  `checkout.session.completed`, `invoice.paid`,
+  `customer.subscription.updated`, `customer.subscription.deleted`) y su
+  secreto en `STRIPE_WEBHOOK_SECRET_LIVE` (ya está puesto; si se rehace el
+  webhook, hay que volver a ponerlo).
 
-**Cómo se activa:** la lista de destacados es un JSON:
+## Anuncios (AdMob): no se usan
 
-```json
-{"destacados": [{"osmId": "node/123456", "hasta": "2027-06-30"}]}
-```
-
-- `osmId` es el identificador del local en OpenStreetMap (sale en
-  `assets/data/bares.json` o en openstreetmap.org, pestaña "Consultar").
-- `hasta` es el último día pagado: después deja de destacarse solo.
-
-Hay dos sitios donde ponerla:
-1. `assets/data/destacados.json`, que va dentro de la app. Cada cambio exige
-   sacar una versión nueva.
-2. **Remota (recomendado):** un JSON público, por ejemplo en GitHub Pages
-   (`docs/destacados.json` → `https://000rpalma000.github.io/terrazeo/destacados.json`),
-   indicado al compilar:
-   `--dart-define=DESTACADOS_URL=https://…/destacados.json`.
-   Así puedes añadir o quitar bares sin publicar otra versión.
-
-**Antes de cobrar al primer bar:**
-- Alta de autónomo y facturas con IVA.
-- Cobro: lo más sencillo es un enlace de suscripción de Stripe o un recibo
-  mensual. **No** se cobra dentro de la app: es un servicio a empresas, así que
-  no pasa por la compra integrada de Apple ni de Google.
-- Unas condiciones del servicio sencillas (qué incluye, precio, cómo se da de
-  baja) y una página web para captar bares (ver `PUBLICAR.md`).
-- Más adelante, si hay muchos clientes: un panel donde el bar gestione su
-  suscripción. El servicio ya acepta la URL remota, así que solo cambiaría quién
-  genera el JSON.
+El código antiguo con AdMob está en la rama `con-anuncios-admob`; la rama
+`con-destacados` es una versión vieja de los destacados, sustituida por
+esta. No hace falta ninguna de las dos.

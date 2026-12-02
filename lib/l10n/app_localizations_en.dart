@@ -354,6 +354,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ownerRecommend => 'Get Featured';
 
   @override
+  String get ownerRecommendDetail =>
+      'Write to us and we\'ll explain how it works.';
+
+  @override
+  String ownerRecommendSubject(String name) {
+    return 'I\'d like to be Featured on Terrazeo: $name';
+  }
+
+  @override
+  String ownerRecommendBody(String name, String url, String ref) {
+    return 'Venue: $name\n$url\nReference: $ref\n\nContact name and phone:\n';
+  }
+
+  @override
   String get ownerClaim => 'Claim it for free';
 
   @override
@@ -378,7 +392,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get availableCitiesIntro =>
-      'In these cities we have our own street and building data, so shade appears instantly. Elsewhere the app still works but may be slower.';
+      'In these cities we have street, building and venue data. Elsewhere, Terrazeo can\'t work out shade or show venues yet.';
 
   @override
   String get outsideCoverage =>

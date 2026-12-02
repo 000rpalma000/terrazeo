@@ -188,6 +188,29 @@
   "recommendedDisclosure": "Patrocinado · paga por aparecer destacado. No cambia el cálculo de sol, sombra ni viento.",
   "ownerTitle": "¿Es tu local?",
   "ownerRecommend": "Aparece como Destacado",
+  "ownerRecommendDetail": "Escríbenos y te contamos cómo funciona.",
+  "ownerRecommendSubject": "Quiero aparecer como Destacado en Terrazeo: {name}",
+  "@ownerRecommendSubject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerRecommendBody": "Local: {name}\n{url}\nReferencia: {ref}\n\nNombre y teléfono de contacto:\n",
+  "@ownerRecommendBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      },
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
   "ownerClaim": "Reclámalo gratis",
   "ownerClaimDetail": "Escríbenos para confirmar que es tuyo y corregir sus datos.",
   "ownerClaimSubject": "Reclamo mi local en Terrazeo: {name}",
@@ -211,7 +234,7 @@
   },
   "haveVenue": "¿Tienes un local? Aparece en Terrazeo",
   "availableCities": "Ciudades disponibles",
-  "availableCitiesIntro": "En estas ciudades tenemos datos propios de calles y edificios, y las sombras salen al momento. En el resto, la app funciona igual pero puede tardar más.",
+  "availableCitiesIntro": "En estas ciudades tenemos datos de calles, edificios y locales. Fuera de ellas, Terrazeo aún no puede calcular sombras ni enseñar locales.",
   "outsideCoverage": "Aquí todavía no tenemos datos: no salen edificios, sombras ni locales. Terrazeo funciona en las ciudades disponibles.",
   "seeCities": "Ver ciudades",
   "statusSolParcial": "Sol parcial"

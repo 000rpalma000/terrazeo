@@ -6,7 +6,8 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "test": "node --test test/",
-    "pendientes": "node scripts/pendientes.mjs"
+    "pendientes": "node scripts/pendientes.mjs",
+    "enlace": "node scripts/enlace_pago.mjs"
   },
   "devDependencies": {
     "wrangler": "4.168.0"

@@ -718,6 +718,24 @@ abstract class AppLocalizations {
   /// **'Aparece como Destacado'**
   String get ownerRecommend;
 
+  /// No description provided for @ownerRecommendDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Escríbenos y te contamos cómo funciona.'**
+  String get ownerRecommendDetail;
+
+  /// No description provided for @ownerRecommendSubject.
+  ///
+  /// In es, this message translates to:
+  /// **'Quiero aparecer como Destacado en Terrazeo: {name}'**
+  String ownerRecommendSubject(String name);
+
+  /// No description provided for @ownerRecommendBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Local: {name}\n{url}\nReferencia: {ref}\n\nNombre y teléfono de contacto:\n'**
+  String ownerRecommendBody(String name, String url, String ref);
+
   /// No description provided for @ownerClaim.
   ///
   /// In es, this message translates to:
@@ -757,7 +775,7 @@ abstract class AppLocalizations {
   /// No description provided for @availableCitiesIntro.
   ///
   /// In es, this message translates to:
-  /// **'En estas ciudades tenemos datos propios de calles y edificios, y las sombras salen al momento. En el resto, la app funciona igual pero puede tardar más.'**
+  /// **'En estas ciudades tenemos datos de calles, edificios y locales. Fuera de ellas, Terrazeo aún no puede calcular sombras ni enseñar locales.'**
   String get availableCitiesIntro;
 
   /// No description provided for @outsideCoverage.

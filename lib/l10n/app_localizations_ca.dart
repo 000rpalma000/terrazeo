@@ -355,6 +355,19 @@ class AppLocalizationsCa extends AppLocalizations {
   String get ownerRecommend => 'Apareix com a Destacat';
 
   @override
+  String get ownerRecommendDetail => 'Escriu-nos i t\'expliquem com funciona.';
+
+  @override
+  String ownerRecommendSubject(String name) {
+    return 'Vull aparèixer com a Destacat a Terrazeo: $name';
+  }
+
+  @override
+  String ownerRecommendBody(String name, String url, String ref) {
+    return 'Local: $name\n$url\nReferència: $ref\n\nNom i telèfon de contacte:\n';
+  }
+
+  @override
   String get ownerClaim => 'Reclama\'l gratis';
 
   @override
@@ -379,7 +392,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get availableCitiesIntro =>
-      'En aquestes ciutats tenim dades pròpies de carrers i edificis, i les ombres surten al moment. A la resta, l\'app funciona igual però pot trigar més.';
+      'En aquestes ciutats tenim dades de carrers, edificis i locals. Fora d\'elles, Terrazeo encara no pot calcular ombres ni mostrar locals.';
 
   @override
   String get outsideCoverage =>

@@ -1407,9 +1407,9 @@ class _TerracesScreenState extends State<TerracesScreen> {
     );
   }
 
-  /// "¿Es tu local?": aparecer como recomendado (se paga en la web, fuera de la app)
-  /// o reclamarlo gratis por correo. La app solo abre el navegador o el
-  /// correo: no hay pagos dentro de la app.
+  /// "¿Es tu local?": aparecer como destacado o reclamarlo gratis. Las dos
+  /// opciones solo abren el correo: en la app no hay pagos ni enlaces a
+  /// páginas de pago.
   Widget _pieDueno(AppLocalizations l10n, Bar bar) {
     final t = Theme.of(context).textTheme;
     return Padding(
@@ -1425,9 +1425,16 @@ class _TerracesScreenState extends State<TerracesScreen> {
               dense: true,
               leading: const Icon(Icons.star_outline, color: _colorRecomanat),
               title: Text(l10n.ownerRecommend),
-              // Ni precio ni pago en la app: abre la página de la web.
-              onTap: () => _abrir(LocalesConfig.paginaLocales(
-                  Localizations.localeOf(context).languageCode)),
+              subtitle: Text(l10n.ownerRecommendDetail),
+              // Ni precio ni enlace de pago en la app (normas de Google
+              // Play y App Store): solo un correo con el local. El enlace
+              // de pago se envía por correo (ver MONETIZACION.md).
+              onTap: () => _abrir(LocalesConfig.correoDestacado(
+                  asunto: l10n.ownerRecommendSubject(bar.nombre),
+                  cuerpo: l10n.ownerRecommendBody(
+                      bar.nombre,
+                      'https://www.openstreetmap.org/${bar.osmId}',
+                      LocalesConfig.referencia(bar.osmId)))),
             ),
           ListTile(
             contentPadding: EdgeInsets.zero,
