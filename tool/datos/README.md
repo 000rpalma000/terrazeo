@@ -4,7 +4,7 @@ Edificios, calles y locales de OpenStreetMap, cortados en cuadrículas y
 servidos desde Cloudflare R2 en `https://data.lat41lab.com/osm/v1/`.
 **Son la única fuente de datos de Terrazeo y Alombra:** desde la 1.1.0
 (Terrazeo) y la 1.0.1 (Alombra) las apps ya no consultan Overpass en vivo.
-Cubren las 142 zonas de [`ciudades.json`](ciudades.json): Barcelona y su
+Cubren las 144 zonas de [`ciudades.json`](ciudades.json): Barcelona y su
 región metropolitana, las ciudades españolas de más de 100.000 habitantes,
 las capitales de la UE, Reino Unido, Noruega y Suiza, y las ciudades
 europeas de más de ~500.000 habitantes.
