@@ -155,4 +155,38 @@ void main() {
     expect((await cargar())!.cubre(8290, 330), isTrue);
     expect(pedidas, [null, '"a"', '"a"']);
   });
+
+  test('Manifiesto en memoria: con la app viva, una zona nueva llega a la hora', () async {
+    final dir = await Directory.systemTemp.createTemp('lat41_');
+    addTearDown(() => dir.delete(recursive: true));
+    String manif(int i1) => jsonEncode({
+          'v': 1,
+          'cobertura': [
+            {'i0': 8263, 'i1': i1, 'j0': 310, 'j1': 337},
+          ],
+          'cuadriculas': <String, String>{},
+        });
+    var actual = manif(8280), etag = '"a"', pedidas = 0;
+    final cliente = MockClient((req) async {
+      pedidas++;
+      if (req.headers['If-None-Match'] == etag) return http.Response('', 304);
+      return http.Response(actual, 200, headers: {'etag': etag});
+    });
+    var reloj = DateTime(2026, 12, 27, 10);
+    final datos = DatosLat41(cliente, base: 'https://x', directorio: () async => dir)
+      ..ahora = () => reloj;
+    final f = File('${dir.path}/lat41_manifest.json');
+
+    expect((await datos.manifiesto())!.cubre(8290, 330), isFalse);
+    // Se publica una ciudad nueva mientras la app sigue abierta.
+    actual = manif(8295);
+    etag = '"b"';
+    reloj = reloj.add(const Duration(minutes: 30));
+    expect((await datos.manifiesto())!.cubre(8290, 330), isFalse);
+    expect(pedidas, 1); // dentro de la hora, de memoria
+    reloj = reloj.add(const Duration(minutes: 31));
+    await f.setLastModified(DateTime.now().subtract(const Duration(hours: 2)));
+    expect((await datos.manifiesto())!.cubre(8290, 330), isTrue);
+    expect(pedidas, 2);
+  });
 }

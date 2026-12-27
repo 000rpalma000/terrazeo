@@ -31,14 +31,32 @@ class DatosLat41 {
   static const _vigenciaManifiesto = Duration(hours: 1);
 
   Future<Manifiesto?>? _manifiesto;
+  DateTime? _cargadoEn;
+
+  /// Reloj (se cambia en las pruebas).
+  @visibleForTesting
+  DateTime Function() ahora = DateTime.now;
 
   /// El manifiesto vigente: del disco si es de hoy, si no de la red (y si la
   /// red falla, el último guardado aunque sea viejo). `null` si no hay
   /// ninguno (sin red la primera vez): entonces no hay datos.
-  Future<Manifiesto?> manifiesto() => _manifiesto ??= _cargarManifiesto()
-    ..then((m) {
-      if (m == null) _manifiesto = null; // se reintenta la próxima vez
-    });
+  ///
+  /// En memoria también caduca a la hora: iOS puede tener la app viva en
+  /// segundo plano durante días y, si no, una ciudad nueva no llegaría hasta
+  /// cerrarla del todo.
+  Future<Manifiesto?> manifiesto() {
+    final c = _cargadoEn;
+    if (_manifiesto != null &&
+        c != null &&
+        ahora().difference(c) >= _vigenciaManifiesto) {
+      _manifiesto = null;
+    }
+    if (_manifiesto == null) _cargadoEn = ahora();
+    return _manifiesto ??= _cargarManifiesto()
+      ..then((m) {
+        if (m == null) _manifiesto = null; // se reintenta la próxima vez
+      });
+  }
 
   Future<Manifiesto?> _cargarManifiesto() async {
     final dir = await directorio?.call();
